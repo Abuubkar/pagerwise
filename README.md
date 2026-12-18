@@ -273,6 +273,7 @@ Built in thin slices, each one end to end. The plan is in [02-pagerwise.md](02-p
 | 6 | Golden set, retrieval, clustering and triage evals, embedding migration | Done |
 | 7 | CI on every pull request; signed multi-arch images | Done |
 | 8 | OpenTelemetry across Kafka hops, metrics, SLOs, alerts and dashboards | Done |
+| 9 | Model sweep: triage on four local models, default kept ([SWEEP](evals/SWEEP.md)) | Done |
 
 ## Limitations
 
