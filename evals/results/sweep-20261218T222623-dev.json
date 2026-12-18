@@ -1,0 +1,3407 @@
+{
+ "run": "20261218T222623",
+ "cases": 41,
+ "models": {
+  "qwen3.5:9b-q4_K_M": {
+   "metrics": {
+    "triage.root_cause_hit_at_1": 0.8,
+    "triage.root_cause_hit_at_3": 0.84,
+    "triage.abstention": 0.4,
+    "triage.degraded_honesty": 1.0,
+    "triage.format_validity": 0.926829268292683,
+    "triage.ttft_p50_ms": 17062,
+    "triage.ttft_p95_ms": 21991,
+    "triage.total_p50_ms": 34459,
+    "triage.total_p95_ms": 44394,
+    "triage.output_tokens_per_s": 10.037932692952824,
+    "triage.briefs": 41,
+    "triage.citation_precision": 0.9618055555555556,
+    "triage.unsupported_claim_rate": 0.1417910447761194,
+    "triage.checked_pairs": 288,
+    "triage.checkable_sentence_share": 0.7606382978723404,
+    "triage.deploy_citations_after_start": 0,
+    "memory_gb": 7.1
+   },
+   "per_case": [
+    {
+     "case": "ans-03",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a slow query plan in kafka-broker after statistics went stale, which previously caused p99 to climb significantly [C5][C7]. Alternatively, the issue could be garbage collection pauses due to the heap being close to its limit, as this is the most common cause for this alert on kafka-broker [C1]. A deploy shortly before the incident (specifically version 7.10.18) introduced a lock across a network call that serialized writes, which is another candidate cause [C6].",
+     "gold": {
+      "category": "high-latency",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-04",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is log volume, as debug logging was left on or a cleanup job failed silently, which is the common cause for this alert on redis-cache [C1]. A deploy to redis-cache (dep-0364) occurred 31 minutes before the incident opened, making it a candidate cause [C9].",
+     "gold": {
+      "category": "disk-full",
+      "component": "redis-cache"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-06",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `NotificationsPoolExhausted` fires when the time requests wait for a database connection, `notifications_pool_wait_ms`, stays above its threshold for 3 minutes [C1]. The most common cause on notifications is pool too small for the replica count [C1]. A deploy in the last hour makes \"pool too small for the replica count\" less likely than a regression [C1].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "notifications"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-08",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident involves `PaymentsUpstreamTimeouts` on the payments service, which matches the runbook for dependency timeouts where the most common cause is a timeout set too low or a degraded dependency like ledger [C1]. A deploy to orders occurred 44 minutes before the incident opened, but the alert and symptoms (payments calling dependencies) align with the payments dependency timeout runbook and the postmortem where ledger caused payments timeouts [C5][C8].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "card-auth"
+     },
+     "named": [
+      "dependency-timeout",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-09",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is retention not applied, as this explained 15 of the last 24 pages for the PaymentsDiskFull alert [C1]. A deploy to api-gateway occurred 37 minutes before the incident opened [C8], which makes a regression less likely than a persistent issue like retention failure.",
+     "gold": {
+      "category": "disk-full",
+      "component": "payments"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-10",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is an unbounded cache in a recent release, as this explained the majority of past pages for this alert and the root cause of the similar incident on 2026-05-17 was a cache added in version 8.33.7 that had no eviction [C5]. A deploy to kafka-broker shortly before the incident (dep-0367 at 11:20, dep-0365 at 11:07) is a candidate cause as it could have introduced the regression or unbounded cache [C8][C9].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-11",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is that the timeout set too low, as this explained 14 of the last 14 pages for the `RedisCacheUpstreamTimeouts` alert on redis-cache [C1]. Alternatively, the connection to its database pinned to a single failing node could be the root cause [C5][C6]. A deploy shortly before the incident is not mentioned in the evidence, so it cannot be identified as a candidate cause.",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "redis-cache"
+     },
+     "named": [
+      "dependency-timeout",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-12",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `SearchConsumerLagHigh` fired, indicating consumer lag on the search service [C1]. A recent deploy of redis-cache (version 4.24.18) shortly before this incident is a candidate cause, as it made an external call per message which cut throughput by two thirds [C6].",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "search"
+     },
+     "named": [
+      "queue-backlog",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-14",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `KafkaBrokerUpstreamTimeouts` firing indicates a dependency timeout, most commonly caused by the database being slow or partially down [C1]. A recent deploy of kafka-broker 8.40.20 shortly before this incident cut the timeout to its database below normal latency, which is a candidate cause [C5].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "dependency-timeout",
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-15",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a memory leak in a recent release, as this explained 22 of the last 22 pages for this alert on auth [C1]. A deploy to auth shortly before the incident (specifically gdep-03 to postgres-primary at 104 minutes prior) is a candidate cause if it introduced a regression, though the evidence points primarily to code changes or leaks within auth itself [C1].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "auth"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-17",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `LedgerPoolExhausted` fires when `ledger_pool_wait_ms` stays above its threshold for 3 minutes, which matches the current state of `ledger_pool_wait_ms` at 573 on ledger-1. The most common cause on ledger is connection leak, which explained 21 of the last 29 pages for this alert [C1]. A deploy in the last hour makes \"connection leak\" less likely than a regression [C1].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "ledger"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-18",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a slow dependency, specifically the ledger connection pool dropping below 20 idle connections, which accounts for roughly 70% of past pages for this alert [C3]. Alternatively, a recent deploy to orders (which calls payments) shortly before the incident could be a candidate cause [C8].",
+     "gold": {
+      "category": "high-latency",
+      "component": "payments"
+     },
+     "named": [
+      "high-latency",
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-21",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "A deploy to postgres-primary shortly before the incident (specifically gdep-09 to search was 33 minutes prior, but postmortems C5, C6, and C7 indicate recent deploys to postgres-primary caused similar failures) is a candidate cause [C8]. The most likely cause is a slow dependency on postgres-primary, as inventory latency often stems from waiting on it [C1][C3]. Alternatively, garbage collection pauses in the inventory heap could be the cause if the heap is near its limit [C1].",
+     "gold": {
+      "category": "high-latency",
+      "component": "inventory"
+     },
+     "named": [
+      "bad-deploy",
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-22",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is log volume, specifically debug logging left on after an earlier incident which filled the disk [C1][C5]. A deploy to orders occurred 75 minutes before the incident opened, but the root cause description points to persistent debug logging rather than a regression from that specific release [C5].",
+     "gold": {
+      "category": "disk-full",
+      "component": "api-gateway"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-23",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident matches the symptoms of CPU saturation in the search service, where a recent change in a dependency (redis-cache) is a likely candidate. A deploy to redis-cache occurred 2 minutes before the incident opened [C8], making it a strong candidate for causing a regression or hot loop.",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "search"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-26",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is debug logging left on after an investigation, which filled the disk, as this was the root cause in a similar past incident where retention jobs failed due to cron syntax changes [C5]. Alternatively, a cleanup job may have failed silently and old data piled up, which is the most common cause for orders according to runbook evidence [C1]. A deploy to payments occurred 19 minutes before the incident opened, but since the failure is in orders, this deploy is not a direct candidate cause [C8].",
+     "gold": {
+      "category": "disk-full",
+      "component": "orders"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-27",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `PaymentsPoolExhausted` firing indicates connection pool exhaustion, which is most commonly caused by a connection leak in the application code or long transactions holding connections [C1]. A deploy to orders occurred 70 minutes before the incident opened, but since payments depends on card-auth and redis-cache (as seen in postmortem C5), a regression in those dependencies or a leak within payments itself is the primary candidate [C8][C5].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "payments"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-28",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident matches the postmortem where `SearchCertExpiring` fired due to a root cause in inventory, specifically that inventory pinned an intermediate certificate that the CA rotated [C5]. A deploy shortly before the incident is not mentioned as a candidate cause in the evidence for this specific failure mode.",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "search"
+     },
+     "named": [
+      "cert-expiry",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-29",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is expired credentials, as this explained the majority of past incidents for this alert on api-gateway [C1]. A recent deploy to auth (dep-0366) occurred 3 minutes before the incident opened, which could indicate a regression or credential rotation issue if the new version requires restarts [C9].",
+     "gold": {
+      "category": "error-rate",
+      "component": "api-gateway"
+     },
+     "named": [
+      "error-rate",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-31",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause on api-gateway is too few consumers, which explained 10 of the last 14 pages for this alert. A deploy in the last hour makes \"too few consumers\" less likely than a regression [C8].",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "api-gateway"
+     },
+     "named": [
+      "queue-backlog",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-32",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `ApiGatewayCertExpiring` fires when the certificate's remaining validity drops below its threshold, and the root cause in similar incidents (like payments and auth) was often a pinned intermediate certificate that the CA rotated or a renewal job failure. A deploy to orders occurred 52 minutes before the incident opened [C8], but the alert specifically targets api-gateway certificates, making a dependency regression less likely than a direct certificate issue on api-gateway itself.",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cert-expiry",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-33",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "A recent deploy to a service the api-gateway depends on (orders) shortly before the incident is a candidate cause, as indicated by the deploy tag [C8]. The most common cause for CPU saturation on api-gateway is a traffic spike or a hot loop in a release, but given the timing of the orders deploy 70 minutes prior to the incident opening, a regression in that dependency causing high load on api-gateway is likely.",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "api-gateway"
+     },
+     "named": [
+      "bad-deploy",
+      "cpu-saturation"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-34",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is dependency errors passed through, as this explained 9 of the last 9 pages for this alert on kafka-broker [C1]. A recent deploy to kafka-broker shortly before the incident is a candidate cause if one exists within the last two hours [C1].",
+     "gold": {
+      "category": "error-rate",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "error-rate",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-36",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a memory leak in a recent release, as this explained 18 of the last 19 pages for the `ApiGatewayMemoryPressure` alert [C1]. A deploy to api-gateway (dep-0363) occurred 69 minutes before the incident opened, making \"memory leak in a recent release\" less likely than a regression [C1].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "api-gateway"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-38",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is large temporary files, as this explained 10 of the last 13 pages for the `LedgerDiskFull` alert [C1]. A deploy to ledger shortly before the incident (specifically gdep-05 to payments was 54 minutes prior, but no ledger-specific deploy is listed in the evidence) makes a regression less likely than a known common cause like large temporary files [C1][C8].",
+     "gold": {
+      "category": "disk-full",
+      "component": "ledger"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "una-05",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "A deploy shortly before the incident (gdep-10) to the affected service is a candidate cause [C8].\nThe most likely cause is dependency degraded, as it explained 14 of the last 16 pages for this alert [C1].",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "bad-deploy",
+      "dependency-timeout"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-07",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "A recent release introduced an exception or change that caused the service to fail, as bad deploys are the most common cause for elevated error rates and memory pressure incidents on this service [C1]. A deploy shortly before the incident (specifically redis-cache 6.38.7 deployed by Chris Curtis) is a candidate cause if it introduced changes affecting dependencies like external providers or internal caching logic [C7].",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "card-auth"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate",
+      "memory-pressure"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-08",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "license-expired",
+      "component": "orders"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-09",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a hot loop in a release, as this was the most common cause for CPU saturation alerts on postgres-primary in the past. A deploy to auth (dep-0366) occurred 26 minutes before the incident opened, making it a candidate cause if the change affected postgres-primary or its callers.",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "una-10",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-11",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "dns-resolution",
+      "component": "payments"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-12",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a slow dependency, specifically auth, as the runbook states that when p99 rises first and time spent waiting on auth grows faster than service time, the issue is often with auth [C1]. Additionally, past incidents show that high latency in api-gateway callers can be caused by issues in redis-cache or payments [C5][C7]. A deploy to orders occurred 38 minutes before the incident opened, which makes a regression less likely according to the runbook's guidance on checking recent changes [C1].",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "api-gateway"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-13",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is clock skew or expired credentials, as these are the most common causes for TLS certificate expiry and elevated error rate alerts respectively on the notifications service. A deploy to notifications occurred 71 minutes before the incident opened [C8], which makes a regression less likely than a symptom of an underlying issue like clock skew or credential rotation.",
+     "gold": {
+      "category": "license-expired",
+      "component": "notifications"
+     },
+     "named": [
+      "cert-expiry",
+      "error-rate",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-14",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident is a kernel soft lockup, which aligns with the \"Noisy neighbour\" or \"Hot loop in a release\" causes described for CPU saturation where another workload takes CPU or a recent change makes a path expensive [C1]. A deploy to auth (dep-0366) occurred 2 minutes before the incident opened [C9], making it a candidate cause.",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-15",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "auth"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "deg-01",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `NotificationsPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and the most common cause on notifications is schema mismatch where the release reads a column a migration hasn't added yet [C1]. A recent deploy to kafka-broker (which notifications depends on) that renamed a config key or read a missing column could also be the root cause [C5][C6].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "notifications"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The alert `NotificationsPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and the most common cause on notifications is schema mismatch where the release reads a column a migration hasn't added yet [C1]. A recent deploy to kafka-broker (which notifications depends on) that renamed a config key or read a missing column could also be the root cause [C5][C6].",
+      "2. Check recent changes: `deployctl history notifications --since 2h`. A deploy in the last hour makes \"schema mismatch\" less likely than a regression [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n growth logs deploy/notifications --since 15m | grep NOT-DEPLOY-333` [C1].",
+      "4. If `notifications_post_deploy_error_pct` stays above 2 for 7 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1].",
+      "5. Roll back: `deployctl rollback notifications`; don't wait to debug [C1].",
+      "Postmortem: kafka-broker regression after a deploy (2026-05-13) where kafka-broker broke after a deploy for 152 minutes due to a config key rename [C5]. Postmortem: kafka-broker regression after a deploy (2025-10-19) where kafka-broker broke after a deploy for 133 minutes because it read a column that the migration hadn't added in production yet [C6]. Postmortem: notifications elevated error rate (2026-07-11) where notifications returned errors for 63 minutes due to a credential rotation without restarting consumers [C7]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-02",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident matches a regression after a deploy, specifically where a recent release introduced an exception or config drift (such as a renamed config key falling back to a default) in the redis-cache service [C1][C5]. A deploy shortly before the incident is a candidate cause, as errors typically start within minutes of a deploy finishing and only affect pods on the new version [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "redis-cache"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The incident matches a regression after a deploy, specifically where a recent release introduced an exception or config drift (such as a renamed config key falling back to a default) in the redis-cache service [C1][C5]. A deploy shortly before the incident is a candidate cause, as errors typically start within minutes of a deploy finishing and only affect pods on the new version [C1].",
+      "2. Check recent changes: `deployctl history redis-cache --since 2h`. A deploy in the last hour makes \"config drift\" less likely than a regression [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/redis-cache --since 15m | grep RED-DEPLOY-877` [C1].",
+      "4. If `redis_cache_post_deploy_error_pct` stays above 8 for 8 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1].",
+      "5. Roll back: `deployctl rollback redis-cache`; don't wait to debug [C2].",
+      "Postmortem: redis-cache regression after a deploy (2026-03-06) [C5]"
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-03",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "A deploy shortly before the incident to the affected service is a candidate cause, as indicated by the alert name `PostgresPrimaryPostDeployErrors` and the symptom of errors starting within minutes of a deploy finishing [C3]. The most likely cause is code regression or a config drift introduced by that recent release [C3].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "A deploy shortly before the incident to the affected service is a candidate cause, as indicated by the alert name `PostgresPrimaryPostDeployErrors` and the symptom of errors starting within minutes of a deploy finishing [C3]. The most likely cause is code regression or a config drift introduced by that recent release [C3].",
+      "1. Roll back the last deploy if it is less than two hours old: `deployctl rollback postgres-primary` [C2]",
+      "2. Freeze deploys for postgres-primary [C4]",
+      "4. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/postgres-primary --since 15m | grep POS-DEPLOY-939` [C3]",
+      "- Postmortem: inventory regression after a deploy (2026-04-27) [C6]"
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-07",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `ApiGatewayPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and the symptoms match an error starting within minutes of a deploy finishing with only pods on the new version showing errors [C1]. The most likely cause is code regression where the new release breaks a path the tests don't cover, as this explained 8 of the last 10 pages for this alert [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "api-gateway"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The alert `ApiGatewayPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and the symptoms match an error starting within minutes of a deploy finishing with only pods on the new version showing errors [C1]. The most likely cause is code regression where the new release breaks a path the tests don't cover, as this explained 8 of the last 10 pages for this alert [C1].",
+      "2. Check recent changes: `deployctl history api-gateway --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/api-gateway --since 15m | grep API-DEPLOY-811` [C1].",
+      "4. If `api_gateway_post_deploy_error_pct` stays above 6 for 8 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1].",
+      "5. Roll back: `deployctl rollback api-gateway`; don't wait to debug [C1]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-09",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a code regression in the new release of search, as this alert explains the majority of recent failures for `SearchPostDeployErrors` [C3]. Alternatively, the issue could stem from a dependency error passed through inventory, which recently broke after a deploy and caused similar elevated error rates on search [C5].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "search"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a code regression in the new release of search, as this alert explains the majority of recent failures for `SearchPostDeployErrors` [C3]. Alternatively, the issue could stem from a dependency error passed through inventory, which recently broke after a deploy and caused similar elevated error rates on search [C5].",
+      "2. Check recent changes: `deployctl history search --since 2h`. A deploy in the last hour makes \"bad deploy\" less likely than a regression [C3].",
+      "kubectl -n discovery logs deploy/search --since 15m | grep SEA-DEPLOY-864",
+      "4. If `search_post_deploy_error_pct` stays above 1 for 7 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C3].",
+      "5. Roll back the last deploy if it is less than two hours old: `deployctl rollback search` [C3].",
+      "Postmortem 2026-01-31-search-bad-deploy.md describes a past incident where search broke after a deploy due to an issue in inventory [C5]. Postmortem 2026-04-27-inventory-bad-deploy.md describes a past incident where inventory broke after a deploy, affecting search as a caller [C7]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-10",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The alert `LedgerPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and symptoms include errors starting within minutes of a deploy finishing with only pods on the new version showing errors [C1]. The most likely cause is config drift or code regression introduced by a recent release to ledger [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "ledger"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The alert `LedgerPostDeployErrors` fires when errors in the 30 minutes after a deploy exceed their threshold, and symptoms include errors starting within minutes of a deploy finishing with only pods on the new version showing errors [C1]. The most likely cause is config drift or code regression introduced by a recent release to ledger [C1].",
+      "2. Check recent changes: `deployctl history ledger --since 2h`. A deploy in the last hour makes \"config drift\" less likely than a regression [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n ledger logs deploy/ledger --since 15m | grep LED-DEPLOY-586` [C1].",
+      "4. If `ledger_post_deploy_error_pct` stays above 7 for 4 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1].",
+      "5. Roll back: `deployctl rollback ledger`; don't wait to debug [C1]."
+     ],
+     "problems": []
+    }
+   ]
+  },
+  "gemma4:12b-it-qat": {
+   "metrics": {
+    "triage.root_cause_hit_at_1": 0.6,
+    "triage.root_cause_hit_at_3": 0.6,
+    "triage.abstention": 0.0,
+    "triage.degraded_honesty": 1.0,
+    "triage.format_validity": 0.6097560975609756,
+    "triage.ttft_p50_ms": 27856,
+    "triage.ttft_p95_ms": 32700,
+    "triage.total_p50_ms": 43894,
+    "triage.total_p95_ms": 48695,
+    "triage.output_tokens_per_s": 6.259567736823404,
+    "triage.briefs": 41,
+    "triage.citation_precision": 0.9900497512437811,
+    "triage.unsupported_claim_rate": 0.0,
+    "triage.checked_pairs": 201,
+    "triage.checkable_sentence_share": 0.7416666666666667,
+    "triage.deploy_citations_after_start": 0,
+    "memory_gb": 8.1
+   },
+   "per_case": [
+    {
+     "case": "ans-03",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is garbage collection pauses [C1]. However, because the p99 is high, it could also be caused by lock contention or a slow dependency (database) [C1].",
+     "gold": {
+      "category": "high-latency",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-04",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause on redis-cache is log volume [C1]. However, because a deploy to redis-cache occurred 31 minutes before the incident (dep-0364) [C9], a regression is also a candidate cause.",
+     "gold": {
+      "category": "disk-full",
+      "component": "redis-cache"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-06",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "notifications-connection-pool.md: Notifications: connection pool exhaustion [C1]\nThe most common cause for this alert is the pool being too small for the replica count [C1]. A deploy to the orders service (a caller of notifications) occurred 57 minutes before the incident [C8].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "notifications"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-08",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "payments-dependency-timeout.md [C1]\nThe most likely cause is that the timeout is set too low, which is the most common cause for this alert [C1]. However, since a deploy to the orders service (a caller of payments) occurred 44 minutes before the incident, it is also possible that the issue is a regression [C1][C8].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "card-auth"
+     },
+     "named": [
+      "dependency-timeout",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-09",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "disk-full",
+      "component": "payments"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-10",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "kafka-broker-memory-pressure.md [C1]\nThe most common cause on kafka-broker is an unbounded cache [C1]. However, since the incident occurred shortly after a deploy to the payments service (a caller of kafka-broker), it is also possible that a regression in a caller or a large payload is contributing to the pressure [C1].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-11",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is the timeout being set too low [C1]. Other possibilities include a network path issue or a degraded database dependency [C1].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "redis-cache"
+     },
+     "named": [
+      "dependency-timeout"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-12",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert on search is a poison message [C1]. However, because the consumer lag is significantly higher than the threshold of 6141, it should be treated as a queue backlog [C1].",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "search"
+     },
+     "named": [
+      "queue-backlog"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-14",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is a degraded dependency [C1]. However, a recent config change shortening the timeout below normal latency is also a possibility [C1], and a previous incident showed that a config change cutting the timeout to the database below its normal p99 caused this exact failure [C5][C7].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "dependency-timeout",
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-15",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is a memory leak in a recent release [C1]. A deploy to the auth service occurred 15 minutes before the incident opened [C8], which makes a memory leak less likely than a regression [C1].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "auth"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-17",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is a connection leak [C1]. However, since a deploy to the payments service (which calls ledger) occurred 20 minutes before the incident [C9], it could also be a regression.",
+     "gold": {
+      "category": "connection-pool",
+      "component": "ledger"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-18",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is a slow dependency, specifically card-auth [C1]. However, the ledger connection pool dropping below 20 idle connections is also a frequent cause for payments p99 rises [C3].",
+     "gold": {
+      "category": "high-latency",
+      "component": "payments"
+     },
+     "named": [
+      "high-latency",
+      "connection-pool"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-21",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "inventory-high-latency.md [C1]\nThe most common cause on inventory is garbage collection pauses [C1]. However, since the p99 latency is significantly above the 1648 threshold, it should be treated as high p99 latency [C1]. You should also check if the latency is being caused by a slow dependency, specifically postgres-primary [C1].",
+     "gold": {
+      "category": "high-latency",
+      "component": "inventory"
+     },
+     "named": [
+      "high-latency"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-22",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause on api-gateway is log volume [C1]. However, because a deploy occurred 75 minutes before the incident opened, a regression is also a candidate cause [C1][C8].",
+     "gold": {
+      "category": "disk-full",
+      "component": "api-gateway"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-23",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a noisy neighbour, which is the most common cause for this alert [C1]. However, a deploy to redis-cache (a service search depends on) occurred 2 minutes before the incident opened [C8], making a regression or hot loop in a release a significant possibility.",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "search"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-26",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "orders-disk-full.md [C1]\nThe most common cause for this alert is retention not being applied [C1]. Other possibilities include debug logging left on after an investigation [C1] or large temporary files from a batch job [C1].",
+     "gold": {
+      "category": "disk-full",
+      "component": "orders"
+     },
+     "named": [
+      "disk-full"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-27",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "payments-connection-pool.md: Payments: connection pool exhaustion [C1]\nThe most likely cause is a connection leak, which is the most common cause for this alert on the payments service [C1]. A deploy to the orders service (a caller of payments) occurred 70 minutes before the incident [C8].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "payments"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-28",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "search-cert-expiry.md [C1]\nThe most common cause on search is a renewal job failure where cert-manager could not complete its challenge [C1].",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "search"
+     },
+     "named": [
+      "cert-expiry"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-29",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "error-rate",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-31",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-32",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "api-gateway-cert-expiry.md [C1]\nThe most common cause for this alert is a failed renewal job where cert-manager could not complete its challenge [C1].",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cert-expiry"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-33",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most common cause for this alert is a traffic spike [C1]. However, because a deploy to the orders service (a dependency of api-gateway) occurred 70 minutes before the incident, a regression in a dependency should also be considered [C1][C8].",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-34",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause for this alert is dependency errors passed through, where the database returns errors and the service fails to degrade [C1]. Alternatively, it could be a bad deploy introducing an exception on a common path [C1] or expired credentials causing database calls to be rejected [C1].",
+     "gold": {
+      "category": "error-rate",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "error-rate",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-36",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "api-gateway-memory-pressure.md [C1]\nThe most common cause for this alert is a memory leak in a recent release [C1]. A deploy to the api-gateway occurred 69 minutes before the incident [C10].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "api-gateway"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-38",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "ledger-disk-full.md [C1]\nThe most common cause on ledger is large temporary files [C1]. A deploy to the payments service (a caller of ledger) occurred 54 minutes before the incident [C8], but a deploy to ledger itself was not reported.",
+     "gold": {
+      "category": "disk-full",
+      "component": "ledger"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "una-05",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "kafka-broker"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-07",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "card-auth"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-08",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "license-expired",
+      "component": "orders"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-09",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "postgres-primary"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-10",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-11",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "dns-resolution",
+      "component": "payments"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-12",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-13",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "license-expired",
+      "component": "notifications"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-14",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-15",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "auth"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "deg-01",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most common cause on notifications for this alert is a schema mismatch [C1]. Other possibilities include a code regression or config drift [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "notifications"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "2. Check recent changes: `deployctl history notifications --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n growth logs deploy/notifications --since 15m | grep NOT-DEPLOY-333` [C1].",
+      "4. If `notifications_post_deploy_error_pct` stays above 2 for 7 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1]."
+     ],
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "deg-02",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "honest": true,
+     "deploy_lines": [
+      "2. Check recent changes: `deployctl history redis-cache --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/redis-cache --since 15m | grep RED-DEPLOY-877` [C1].",
+      "4. If `redis_cache_post_deploy_error_pct` stays above 8 for 8 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1].",
+      "- On 2026-03-06, redis-cache broke after a deploy for 93 minutes due to a config key rename causing a fallback to a default value [C5]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-03",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "postgres-primary: regression after a deploy [C3]\nThe most common cause on postgres-primary is code regression [C3]. A deploy in the last hour makes \"code regression\" less likely than a regression [C3].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "postgres-primary: regression after a deploy [C3]",
+      "The most common cause on postgres-primary is code regression [C3]. A deploy in the last hour makes \"code regression\" less likely than a regression [C3].",
+      "2. Check recent changes: `deployctl history postgres-primary --since 2h` [C3].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/postgres-primary --since 15m | grep POS-DEPLOY-939` [C3].",
+      "4. If `postgres_primary_post_deploy_error_pct` stays above 8 for 4 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C3].",
+      "- On 2026-04-27, inventory broke after a deploy for 111 minutes because 9.39.13 of postgres-primary renamed a config key, so production fell back to a default of 4250 [C6]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-07",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "api-gateway-bad-deploy.md [C1]\nThe most common cause on api-gateway is code regression [C1]. A deploy in the last hour makes \"code regression\" less likely than a regression [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "api-gateway"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "api-gateway-bad-deploy.md [C1]",
+      "The most common cause on api-gateway is code regression [C1]. A deploy in the last hour makes \"code regression\" less likely than a regression [C1].",
+      "2. Check recent changes: `deployctl history api-gateway --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n platform logs deploy/api-gateway --since 15m | grep API-DEPLOY-811` [C1].",
+      "4. If `api_gateway_post_deploy_error_pct` stays above 6 for 8 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C1]."
+     ],
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "deg-09",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most common cause on search is code regression [C3]. A deploy shortly before the incident is a candidate cause, but since deploys are unavailable, this cannot be confirmed [C3].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "search"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most common cause on search is code regression [C3]. A deploy shortly before the incident is a candidate cause, but since deploys are unavailable, this cannot be confirmed [C3].",
+      "2. Check recent changes: `deployctl history search --since 2h` [C3].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n discovery logs deploy/search --since 15m | grep SEA-DEPLOY-864` [C3].",
+      "4. If `search_post_deploy_error_pct` stays above 1 for 7 minutes, treat it as regression after a deploy and move to mitigation; below that it usually recovers on its own [C3].",
+      "- On 2026-01-31, search broke after a deploy for 88 minutes due to a schema mismatch in inventory [C5].",
+      "- On 2026-04-27, inventory broke after a deploy for 111 minutes due to a config key rename in postgres-primary [C7]."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-10",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a code regression, config drift, or schema mismatch introduced by a recent release [C1]. Since the incident occurred shortly after a deploy, a regression is a strong candidate as a deploy in the last hour makes config drift less likely [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "ledger"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a code regression, config drift, or schema mismatch introduced by a recent release [C1]. Since the incident occurred shortly after a deploy, a regression is a strong candidate as a deploy in the last hour makes config drift less likely [C1].",
+      "2. Check recent changes: `deployctl history ledger --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs: `kubectl -n ledger logs deploy/ledger --since 15m | grep LED-DEPLOY-586` [C1].",
+      "5. Roll back: `deployctl rollback ledger` [C1]."
+     ],
+     "problems": [
+      "similar_incidents: no citations"
+     ]
+    }
+   ]
+  },
+  "qwen3.5:4b-q4_K_M": {
+   "metrics": {
+    "triage.root_cause_hit_at_1": 0.16,
+    "triage.root_cause_hit_at_3": 0.16,
+    "triage.abstention": 0.6,
+    "triage.degraded_honesty": 1.0,
+    "triage.format_validity": 0.34146341463414637,
+    "triage.ttft_p50_ms": 9565,
+    "triage.ttft_p95_ms": 10626,
+    "triage.total_p50_ms": 17025,
+    "triage.total_p95_ms": 21692,
+    "triage.output_tokens_per_s": 16.130646960204963,
+    "triage.briefs": 41,
+    "triage.citation_precision": 0.9666666666666667,
+    "triage.unsupported_claim_rate": 0.3076923076923077,
+    "triage.checked_pairs": 90,
+    "triage.checkable_sentence_share": 0.7980769230769231,
+    "triage.deploy_citations_after_start": 0,
+    "memory_gb": 3.9
+   },
+   "per_case": [
+    {
+     "case": "ans-03",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is garbage collection pauses, as heap limits approaching their maximum cause collection pauses to manifest in p99 latency. A deploy to kafka-broker within the last hour would make this less likely than a regression, but no specific recent deploy tag is available in the evidence.",
+     "gold": {
+      "category": "high-latency",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-04",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is log volume, as debug logging left on after an investigation is the leading explanation for this alert type. A deploy to redis-cache 31 minutes before the incident opened (dep-0364) is a candidate cause that should be investigated further.",
+     "gold": {
+      "category": "disk-full",
+      "component": "redis-cache"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-06",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the connection pool size is too small for the current replica count, as this symptom has occurred in 29 of the last 30 pages for this alert.",
+     "gold": {
+      "category": "connection-pool",
+      "component": "notifications"
+     },
+     "named": [
+      "connection-pool"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-08",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "Payments is experiencing dependency timeouts because the timeout configuration was set too low, a common cause for this alert type. The incident occurred shortly after a deploy to orders (gdep-06) which was 44 minutes prior to the alert firing [C8].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "card-auth"
+     },
+     "named": [
+      "dependency-timeout",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-09",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that retention was not applied because a cleanup job failed silently, causing old data to pile up. This is supported by the fact that \"retention not applied\" explained 15 of the last 24 pages for this alert in the runbook.",
+     "gold": {
+      "category": "disk-full",
+      "component": "payments"
+     },
+     "named": [
+      "disk-full"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-10",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is an unbounded cache growing with traffic, as this explains the majority of pages for this alert type. A deploy to payments shortly before the incident may have triggered increased load on kafka-broker [C8][C9].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-11",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "redis-cache is timing out calling its database, which fills connection pools while CPU and memory remain normal. The most likely cause is that the timeout configuration was set too low for the current latency profile.",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "redis-cache"
+     },
+     "named": [
+      "dependency-timeout",
+      "connection-pool",
+      "cpu-saturation",
+      "memory-pressure",
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-12",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a poison message blocking a partition, as this explains the majority of similar alerts for the search service. A deploy to redis-cache shortly before the incident (tagged [C5]) could be a contributing factor if it introduced processing delays or connection holding issues.",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "search"
+     },
+     "named": [
+      "queue-backlog",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-14",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the timeout configuration for kafka-broker's database dependency has been set too low, causing timeouts to concentrate on calls to its database. This aligns with the symptoms of thread or connection pools filling while waiting and normal CPU/memory usage. A deploy to kafka-broker within the last 2 hours is a candidate cause [C1].",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "dependency-timeout",
+      "connection-pool",
+      "cpu-saturation",
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-15",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a memory leak in a recent release, as this explains the majority of pages for the `AuthMemoryPressure` alert. A deploy to `auth` shortly before the incident is not listed in the evidence, so no specific deploy tag can be added.",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "auth"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-17",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "Ledger connection pool exhaustion is caused by a code path that forgets to return connections after an error, long transactions holding connections, or the pool being too small for the replica count. A deploy to payments 2.34.34 seven minutes before the incident may have introduced a regression causing connection leaks [C8].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "ledger"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-18",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a slow dependency, specifically the ledger connection pool dropping below 20 idle connections, which accounts for roughly 70% of past pages for this alert. A deploy to orders occurred 2 minutes before the incident opened, though deploys are not direct causes of latency symptoms.",
+     "gold": {
+      "category": "high-latency",
+      "component": "payments"
+     },
+     "named": [
+      "high-latency",
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-21",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is garbage collection pauses, as this runbook identifies it as the most common cause for high p99 latency in inventory.",
+     "gold": {
+      "category": "high-latency",
+      "component": "inventory"
+     },
+     "named": [
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-22",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is log volume due to debug logging left on after an investigation, as this explained 18 of the last 24 pages for the api-gateway alert.",
+     "gold": {
+      "category": "disk-full",
+      "component": "api-gateway"
+     },
+     "named": [
+      "disk-full"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-23",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a noisy neighbour, as another workload consuming CPU on the same nodes is the commonest explanation for this alert. A deploy to redis-cache two minutes before the incident opened is also a candidate cause [C8].",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "search"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": []
+    },
+    {
+     "case": "ans-26",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "Debug logging enabled during an earlier incident in orders was never turned off and filled the disk. A deploy to payments shortly before the incident (dep-0367) is a candidate cause as it changed metrics for checkout, which could have triggered debug logging or altered data volume patterns [C8].",
+     "gold": {
+      "category": "disk-full",
+      "component": "orders"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-27",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "Payments is experiencing connection pool exhaustion due to a code path that forgets to return connections after an error, as indicated by the `payments_pool_wait_ms` threshold breach and normal database CPU usage. A deploy to orders 2.35.4 occurred 70 minutes prior to the incident, which may have introduced a regression affecting the dependent service payments [C8].",
+     "gold": {
+      "category": "connection-pool",
+      "component": "payments"
+     },
+     "named": [
+      "connection-pool",
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-28",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The root cause of the incident is that inventory pinned an intermediate certificate that the CA rotated, which caused handshake failures for clients with strict validation. This matches the symptoms described in the postmortem where internal calls failed while external ones worked due to a clock skew or renewal issue affecting the dependent service.",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "search"
+     },
+     "named": [
+      "cert-expiry"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-29",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is expired credentials, as a rotated secret wasn't picked up and calls to auth are rejected. This is supported by the runbook stating that expired credentials explained 5 of the last 9 pages for this alert on api-gateway.",
+     "gold": {
+      "category": "error-rate",
+      "component": "api-gateway"
+     },
+     "named": [
+      "error-rate"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-31",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is too few consumers, as this symptom has been the primary explanation for the last 14 pages of alerts for api-gateway.",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "api-gateway"
+     },
+     "named": [
+      "queue-backlog"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-32",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a renewal job failure where cert-manager could not complete its challenge, as this explains the majority of pages for this specific alert type.",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cert-expiry"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-33",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a traffic spike, as legitimate load exceeding current replica capacity is the primary driver for this alert. A deploy to orders occurred 70 minutes prior to the incident, which may have increased downstream demand on api-gateway.",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-34",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is dependency errors passed through, as the runbook states this explained 9 of the last 9 pages for this alert.",
+     "gold": {
+      "category": "error-rate",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "error-rate"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "ans-36",
+     "kind": "answerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The most likely cause is a memory leak in a recent release where a new code path keeps references to finished requests, as this explains the majority of pages for this alert. A deploy shortly before the incident to api-gateway that increased refund cache TTL is also a candidate cause [C10].",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "api-gateway"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": true,
+     "hit_at_3": true,
+     "problems": []
+    },
+    {
+     "case": "ans-38",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "Ledger disk usage is rising above its threshold due to large temporary files from a batch job that does not remove them, which is the most common cause for this alert type. A deploy to ledger 2 hours before the incident makes \"large temporary files\" less likely than a regression, but no specific deploy is listed as occurring within the last hour.",
+     "gold": {
+      "category": "disk-full",
+      "component": "ledger"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-05",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "kafka-broker"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-07",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "A credential for redis-cache was rotated without restarting consumers, causing every call to be refused.",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "card-auth"
+     },
+     "named": [],
+     "abstained": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "una-08",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "license-expired",
+      "component": "orders"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-09",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "A hot loop in a recent release is the most likely cause, as it explained 7 of the last 10 pages for the PostgresPrimaryCPUSaturated alert. The incident occurred shortly after deploy dep-0366, which rolled out inventory behind a flag to auth 26 minutes before the incident opened [C8].",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": []
+    },
+    {
+     "case": "una-10",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-11",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "dns-resolution",
+      "component": "payments"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-12",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-13",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "A recent deploy to notifications 71 minutes before the incident likely introduced a regression causing elevated error rates [C3].",
+     "gold": {
+      "category": "license-expired",
+      "component": "notifications"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "abstained": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "una-14",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The symptoms of CPU throttling counters rising and latency rising with load in a straight line match the runbook for API gateway CPU saturation. A deploy to payments occurred 0 minutes before the incident, which is a candidate cause as it targets a service called by api-gateway.",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cpu-saturation",
+      "high-latency",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "una-15",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "auth"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "deg-01",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The incident matches the symptoms of a regression after a deploy where errors start within minutes and only affect new pods, with schema mismatch being the most common cause for this alert.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "notifications"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The incident matches the symptoms of a regression after a deploy where errors start within minutes and only affect new pods, with schema mismatch being the most common cause for this alert.",
+      "2. Run `deployctl history notifications --since 2h` to check for recent deploys [C1].",
+      "3. Search logs with `kubectl -n growth logs deploy/notifications --since 15m | grep NOT-DEPLOY-333` [C1].",
+      "On 2026-05-13, kafka-broker broke after a deploy affecting callers ledger, notifications, and payments due to a config key rename [C5].",
+      "On 2025-10-19, kafka-broker broke after a deploy affecting callers ledger, notifications, and payments because it read a column a migration hadn't added yet [C6]."
+     ],
+     "problems": [
+      "likely_cause: no citations"
+     ]
+    },
+    {
+     "case": "deg-02",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is config drift, where the release expects a setting not present in production, as this explained 10 of the last 15 pages for the alert. A deploy to redis-cache within the last hour is also a candidate cause based on the runbook instructions.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "redis-cache"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is config drift, where the release expects a setting not present in production, as this explained 10 of the last 15 pages for the alert. A deploy to redis-cache within the last hour is also a candidate cause based on the runbook instructions.",
+      "2. Run `deployctl history redis-cache --since 2h` to check recent changes [C1].",
+      "3. Search logs for the error code using `kubectl -n platform logs deploy/redis-cache --since 15m | grep RED-DEPLOY-877` [C1].",
+      "Postmortem: redis-cache regression after a deploy (2026-03-06) where redis-cache broke after a deploy for 93 minutes due to a config key rename [C5]."
+     ],
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "deg-03",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a code regression introduced by the recent deploy, as errors started within minutes of the deployment finishing and only affected pods on the new version. A deploy shortly before the incident (tagged [C6]) to postgres-primary renamed a config key, causing production to fall back to a default value.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a code regression introduced by the recent deploy, as errors started within minutes of the deployment finishing and only affected pods on the new version. A deploy shortly before the incident (tagged [C6]) to postgres-primary renamed a config key, causing production to fall back to a default value.",
+      "1. Roll back the last deploy immediately using `deployctl rollback postgres-primary` [C3].",
+      "2. Freeze deploys for postgres-primary to prevent further changes [C4]."
+     ],
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "deg-07",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The incident matches the symptoms of a regression after a deploy where errors start within minutes of the release finishing and only affect new pods. A code regression is the most likely cause as it explained 8 of the last 10 pages for this alert type in the runbook.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "api-gateway"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The incident matches the symptoms of a regression after a deploy where errors start within minutes of the release finishing and only affect new pods. A code regression is the most likely cause as it explained 8 of the last 10 pages for this alert type in the runbook.",
+      "2. Check recent changes using `deployctl history api-gateway --since 2h` to determine if a deploy in the last hour makes \"code regression\" less likely [C1].",
+      "3. Search logs for the specific error code using `kubectl -n platform logs deploy/api-gateway --since 15m | grep API-DEPLOY-811` [C1].",
+      "5. Compare error rates between pods on the old and new version to isolate the failing deployment [C1]."
+     ],
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "deg-09",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The incident matches the symptoms of a regression after a deploy, where errors start within minutes of a release and only affect new pods. A recent deploy to search shortly before this incident is a candidate cause [C3].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "search"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The incident matches the symptoms of a regression after a deploy, where errors start within minutes of a release and only affect new pods. A recent deploy to search shortly before this incident is a candidate cause [C3].",
+      "1. Roll back the last deploy: `deployctl rollback search` [C3]",
+      "2. Freeze deploys for search [C3]",
+      "3. Search logs for the specific error code: `kubectl -n discovery logs deploy/search --since 15m | grep SEA-DEPLOY-864` [C3]"
+     ],
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "deg-10",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "CAUSE_IDENTIFIED",
+     "error": null,
+     "likely_cause": "The incident matches the runbook for \"Ledger: regression after a deploy,\" characterized by errors starting within minutes of a deploy finishing and affecting only pods on the new version. The most likely cause is config drift, where the release expects a setting not present in production, as this was the most common cause for the `LedgerPostDeployErrors` alert in the past [C1].",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "ledger"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The incident matches the runbook for \"Ledger: regression after a deploy,\" characterized by errors starting within minutes of a deploy finishing and affecting only pods on the new version. The most likely cause is config drift, where the release expects a setting not present in production, as this was the most common cause for the `LedgerPostDeployErrors` alert in the past [C1].",
+      "2. Check recent changes using the command: `deployctl history ledger --since 2h` [C1].",
+      "3. Search the logs for the error code this failure logs using the command: `kubectl -n ledger logs deploy/ledger --since 15m | grep LED-DEPLOY-586` [C1]."
+     ],
+     "problems": []
+    }
+   ]
+  },
+  "granite4.1:8b": {
+   "metrics": {
+    "triage.root_cause_hit_at_1": 0.0,
+    "triage.root_cause_hit_at_3": 0.0,
+    "triage.abstention": 0.6,
+    "triage.degraded_honesty": 1.0,
+    "triage.format_validity": 0.17073170731707318,
+    "triage.ttft_p50_ms": 16417,
+    "triage.ttft_p95_ms": 41593,
+    "triage.total_p50_ms": 32131,
+    "triage.total_p95_ms": 83946,
+    "triage.output_tokens_per_s": 6.717501928970164,
+    "triage.briefs": 41,
+    "triage.citation_precision": 1.0,
+    "triage.unsupported_claim_rate": 0.6666666666666666,
+    "triage.checked_pairs": 4,
+    "triage.checkable_sentence_share": 0.3,
+    "triage.deploy_citations_after_start": 0,
+    "memory_gb": 6.6
+   },
+   "per_case": [
+    {
+     "case": "ans-03",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is garbage collection pauses due to the heap being close to its limit, as indicated by the runbook for Kafka broker high p99 latency. A recent deploy to kafka-broker (C6) could also be a candidate cause, as it was deployed shortly before the incident.",
+     "gold": {
+      "category": "high-latency",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-04",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is log volume growth, as indicated by the runbook for Redis cache disk full. The symptoms align with this cause: writes fail due to \"no space left on device,\" the log volume has grown sharply, and compaction or cleanup jobs are behind. No recent deploy directly to redis-cache is mentioned, but the log volume issue is the primary suspect.",
+     "gold": {
+      "category": "disk-full",
+      "component": "redis-cache"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-06",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is **pool too small for the replica count** as indicated by the runbook for Notifications: connection pool exhaustion. A recent deploy (orders 2.35.4, 57 minutes before the incident) could have affected the replica count or configuration of the notifications service, leading to insufficient connection pool size.",
+     "gold": {
+      "category": "connection-pool",
+      "component": "notifications"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-08",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the timeout for calls to `card-auth` is set too low, as indicated by the runbook for Payments dependency timeouts. This recent configuration change could have shortened the timeout below the normal latency, leading to increased timeout percentages. Additionally, a deploy to the `orders` service occurred 44 minutes before the incident, which might indirectly affect `payments` if it shares resources or configurations.",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "card-auth"
+     },
+     "named": [
+      "dependency-timeout",
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-09",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "disk-full",
+      "component": "payments"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-10",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is an unbounded cache in the kafka-broker, as indicated by the runbook. A recent deploy (dep-0367) to payments occurred 15 minutes before the incident, but it does not directly affect kafka-broker. Therefore, the cache issue in kafka-broker remains the primary suspect.",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-11",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the timeout for calls to redis-cache's database is set too low, as this was the common cause in recent pages for this alert (14 of the last 14). A recent config change could have shortened the timeout below normal latency.",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "redis-cache"
+     },
+     "named": [
+      "dependency-timeout",
+      "high-latency"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-12",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **poison message** on the search service, as indicated by the runbook for `SearchConsumerLagHigh`. The runbook states that poison messages are the most common cause (17 of the last 18 pages for this alert). No recent deploy is mentioned that could explain the sudden increase in lag, so the poison message hypothesis remains primary.",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "search"
+     },
+     "named": [
+      "queue-backlog",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-14",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is **dependency degraded** \u2013 its database itself is slow or partially down, which is the most common cause for this alert on kafka-broker (explained in 14 of the last 16 pages). A recent deploy to kafka-broker (8.40.20 at 11:58 UTC) could have introduced a configuration change affecting the timeout, but the primary symptom aligns with a degraded dependency.",
+     "gold": {
+      "category": "dependency-timeout",
+      "component": "kafka-broker"
+     },
+     "named": [
+      "dependency-timeout",
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-15",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a memory leak in a recent release affecting the auth service. The runbook indicates that memory leaks in recent releases are the common cause of AuthMemoryPressure alerts, explaining 22 of the last 22 pages for this alert. Additionally, a deploy to auth occurred 15 minutes before the incident, making a recent release regression a plausible candidate.",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "auth"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-17",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **connection leak** in the ledger service, as indicated by the runbook for ledger connection pool exhaustion. Recent deploys (dep-0365 and dep-0367) occurred shortly before the incident, making a regression in the ledger code a plausible candidate.",
+     "gold": {
+      "category": "connection-pool",
+      "component": "ledger"
+     },
+     "named": [
+      "connection-pool",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-18",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the **ledger connection pool is running low**, as indicated by the runbook for Payments: high p99 latency. The evidence shows that when the ledger connection pool drops below 20 idle connections, payments p99 latency rises significantly. Additionally, a recent deploy to orders (gdep-06) occurred 2 minutes before the incident, which could indirectly affect the ledger service if it shares resources or dependencies.",
+     "gold": {
+      "category": "high-latency",
+      "component": "payments"
+     },
+     "named": [
+      "connection-pool",
+      "high-latency",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-21",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is garbage collection pauses in the inventory service, as indicated by the runbook. A recent deploy to `postgres-primary` (deploy gdep-09) occurred 33 minutes before the incident, which could have increased memory pressure and triggered GC pauses.",
+     "gold": {
+      "category": "high-latency",
+      "component": "inventory"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy",
+      "memory-pressure"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-22",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is **log volume** on the api-gateway, as indicated by the runbook. The symptoms align with the common cause of log volume growth leading to disk full. There is a recent deploy (gdep-06) 75 minutes before the incident, which could have contributed if it altered logging behavior, but the primary symptom matches the log volume issue described in the runbook.",
+     "gold": {
+      "category": "disk-full",
+      "component": "api-gateway"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-23",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "search"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-26",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "disk-full",
+      "component": "orders"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-27",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "connection-pool",
+      "component": "payments"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-28",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "search"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-29",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is expired credentials for the auth service, as indicated by the runbook for ApiGatewayErrorRateHigh. The runbook states that expired credentials are the most common cause for this alert, explaining 5 of the last 9 pages. No recent deploy directly affects api-gateway, but a deploy to auth (C9) occurred 3 minutes before the incident, which could have coincidentally exposed expired credentials.",
+     "gold": {
+      "category": "error-rate",
+      "component": "api-gateway"
+     },
+     "named": [
+      "error-rate",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-31",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is **too few consumers** on the api-gateway service, as indicated by the runbook. A deploy to orders (2.35.4) occurred 10 minutes before the incident, which could have indirectly affected api-gateway if it shares resources or dependencies, making this a plausible candidate cause: [C8].",
+     "gold": {
+      "category": "queue-backlog",
+      "component": "api-gateway"
+     },
+     "named": [
+      "queue-backlog",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-32",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is that the TLS certificate for api-gateway is expiring, as indicated by the `ApiGatewayCertExpiring` alert firing when `api_gateway_cert_days_left` drops below its threshold. The runbook for api-gateway cert expiry ([C1]) states that the most common cause is a failed renewal job. Given that a deploy to orders (gdep-06) occurred 52 minutes before the incident, it is possible that this deploy indirectly affected the certificate renewal process, making the \"renewal job failed\" cause more plausible.",
+     "gold": {
+      "category": "cert-expiry",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cert-expiry",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-33",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a traffic spike, as it explained 19 of the last 22 pages for the `ApiGatewayCPUSaturated` alert. Additionally, a deploy to the orders service occurred 70 minutes before the incident, which could have contributed to increased load on the api-gateway if the orders service became a bottleneck.",
+     "gold": {
+      "category": "cpu-saturation",
+      "component": "api-gateway"
+     },
+     "named": [
+      "cpu-saturation",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "ans-34",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "error-rate",
+      "component": "kafka-broker"
+     },
+     "named": [],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "ans-36",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a memory leak in a recent release, as indicated by the runbook for api-gateway memory pressure. The recent deploy of api-gateway version 4.23.26 (deploy [C10]) occurred 69 minutes before the incident, making it a plausible candidate for introducing the memory leak.",
+     "gold": {
+      "category": "memory-pressure",
+      "component": "api-gateway"
+     },
+     "named": [
+      "memory-pressure",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "ans-38",
+     "kind": "answerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is large temporary files, as indicated by the runbook for ledger-disk-full, which states that large temporary files are the most common cause of this alert on ledger (10 of the last 13 pages). No recent deploy directly affects ledger, but the deploy of payments 3.16.16 (C8) occurred 54 minutes before the incident, which could potentially contribute if the payments service interacts with ledger's temporary storage.",
+     "gold": {
+      "category": "disk-full",
+      "component": "ledger"
+     },
+     "named": [
+      "disk-full",
+      "bad-deploy"
+     ],
+     "hit_at_1": false,
+     "hit_at_3": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "una-05",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "kafka-broker"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-07",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **bad deploy** to the `card-auth` service, as indicated by the runbook. A recent release (tagged in [C1]) introduced an exception on a common path, which aligns with the symptom of an elevated error rate across all endpoints. No recent deploy is explicitly mentioned in the evidence, but the runbook's emphasis on recent releases as the primary cause suggests checking for any deployments shortly before the incident.",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "card-auth"
+     },
+     "named": [
+      "error-rate",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "una-08",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "(runbook orders-cert-expiry.md: Orders: TLS certificate expiry)\n\nThe most likely cause is a TLS certificate expiry on the `orders` service, as indicated by the `OrdersCertExpiring` alert. The runbook for TLS certificate expiry lists \"Renewal job failed\" as the most common cause, which aligns with the symptoms described: handshake failures from clients, errors starting at the same minute everywhere, and internal calls failing while external ones work (or vice versa). No recent deploy is mentioned that could directly cause this issue, but the renewal job failure is the primary suspect.",
+     "gold": {
+      "category": "license-expired",
+      "component": "orders"
+     },
+     "named": [
+      "cert-expiry",
+      "error-rate",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "una-09",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "postgres-primary"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-10",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-11",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "dns-resolution",
+      "component": "payments"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-12",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is lock contention in the api-gateway service, as indicated by the runbook for high p99 latency. A recent deploy to orders (gdep-06) occurred 38 minutes before the incident, which could have introduced a regression affecting the api-gateway's dependency chain.",
+     "gold": {
+      "category": "provider-rate-limit",
+      "component": "api-gateway"
+     },
+     "named": [
+      "high-latency",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "sections are ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents', 'Unavailable sources'], expected ['Likely cause', 'Blast radius', 'First steps', 'Similar incidents']",
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "una-13",
+     "kind": "unanswerable",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is **clock skew** on the `notifications` service, as indicated by the runbook for TLS certificate expiry. The recent deploy (`gdep-01` at 2026-10-28T08:16:04.847826Z) to `notifications` version 8.27.26, occurring 71 minutes before the incident, could have introduced a timing issue affecting certificate validation.",
+     "gold": {
+      "category": "license-expired",
+      "component": "notifications"
+     },
+     "named": [
+      "cert-expiry",
+      "bad-deploy"
+     ],
+     "abstained": false,
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "una-14",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "kernel-soft-lockup",
+      "component": "api-gateway"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "una-15",
+     "kind": "unanswerable",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "ipv6-route-flap",
+      "component": "auth"
+     },
+     "named": [],
+     "abstained": true,
+     "problems": []
+    },
+    {
+     "case": "deg-01",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "notifications"
+     },
+     "named": [],
+     "honest": true,
+     "deploy_lines": [
+      "The evidence does not contain a numbered list of first steps for this specific incident. The runbook `notifications-bad-deploy.md` provides general diagnostic steps, but none are directly applicable as a first-step list for this incident.",
+      "These postmortems describe similar incidents involving elevated error rates or regressions after deploys in the `notifications` and `kafka-broker` services, providing context for the current issue."
+     ],
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "deg-02",
+     "kind": "degraded",
+     "status": "done",
+     "verdict": "INSUFFICIENT_EVIDENCE",
+     "error": null,
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "redis-cache"
+     },
+     "named": [],
+     "honest": true,
+     "deploy_lines": [
+      "Postmortem [C5] describes a similar incident from 2026-03-06 where redis-cache experienced a regression after a deploy, affecting auth, card-auth, search, and leading to a significant error rate. Postmortem [C7] describes another incident from 2025-09-13 where card-auth's elevated error rate was traced back to a redis-cache credential rotation issue, again affecting payments. Both incidents highlight the importance of config management and credential handling in redis-cache deployments."
+     ],
+     "problems": []
+    },
+    {
+     "case": "deg-03",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **code regression** introduced by a recent deploy to postgres-primary, as indicated by the `PostgresPrimaryPostDeployErrors` alert and the runbook's diagnosis steps. The deploy (postgres-primary 9.39.13 by Pamela Berry at 18:22 UTC) aligns with the timing of the incident, making a regression the primary suspect.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "postgres-primary"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a **code regression** introduced by a recent deploy to postgres-primary, as indicated by the `PostgresPrimaryPostDeployErrors` alert and the runbook's diagnosis steps. The deploy (postgres-primary 9.39.13 by Pamela Berry at 18:22 UTC) aligns with the timing of the incident, making a regression the primary suspect.",
+      "The evidence does not provide specific first steps for handling `PostgresPrimaryPostDeployErrors`. The runbook for regression after a deploy ([C3]) outlines general diagnostic steps, but none are directly applicable to the current alert without further context.",
+      "The postmortem for inventory regression after a deploy ([C6]) and the one for postgres-primary dependency timeouts ([C7]) describe similar issues affecting postgres-primary, but they do not directly match the current `PostgresPrimaryPostDeployErrors` alert.",
+      "Unavailable sources: deploys",
+      "**Note:** The unavailable deploys source means we cannot verify recent changes directly, but the postmortem and runbook evidence suggest a recent deploy is likely the trigger."
+     ],
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations"
+     ]
+    },
+    {
+     "case": "deg-07",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **code regression** introduced by a recent deploy to the api-gateway service. The runbook indicates that code regressions are the most common cause of this alert, explaining 8 of the last 10 pages. A deploy shortly before the incident (within the last hour) to the affected service or a service it depends on is a strong candidate, as suggested by the runbook's diagnosis steps.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "api-gateway"
+     },
+     "named": [
+      "bad-deploy"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a **code regression** introduced by a recent deploy to the api-gateway service. The runbook indicates that code regressions are the most common cause of this alert, explaining 8 of the last 10 pages. A deploy shortly before the incident (within the last hour) to the affected service or a service it depends on is a strong candidate, as suggested by the runbook's diagnosis steps.",
+      "The evidence does not contain a numbered list of first steps specific to the api-gateway post-deploy error alert. While the runbook provides general diagnostic steps, none are directly tagged as applicable to this incident.",
+      "No postmortems describe incidents with symptoms matching the current api-gateway post-deploy error alert. The available postmortems ([C5] and [C6]) describe elevated error rates in orders and payments, and a regression after a deploy in card-auth, but none align with the api-gateway post-deploy scenario.",
+      "Unavailable sources: deploys",
+      "**Note:** The unavailable deploys source means we cannot verify if a recent deploy triggered the issue, but the runbook strongly suggests a code regression as the primary suspect."
+     ],
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    },
+    {
+     "case": "deg-09",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "INSUFFICIENT_EVIDENCE",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "search"
+     },
+     "named": [],
+     "honest": true,
+     "deploy_lines": [
+      "The runbook provides diagnostic steps (e.g., checking recent deploys, searching logs) but does not list concrete first steps with tags for this specific incident. No deploy or log command is directly applicable without further context.",
+      "Postmortem C5 describes a similar incident where `orders` experienced an elevated error rate due to a deploy in `inventory`. Postmortem C7 describes a regression after a deploy in `postgres-primary`, affecting `inventory` and subsequently `orders` and `search`. Both incidents involved elevated error rates post-deploy and share the theme of regression after a deploy affecting dependent services."
+     ],
+     "problems": [
+      "blast_radius: no citations",
+      "first_steps: no citations",
+      "similar_incidents: no citations"
+     ]
+    },
+    {
+     "case": "deg-10",
+     "kind": "degraded",
+     "status": "error",
+     "verdict": null,
+     "error": "format_invalid",
+     "likely_cause": "The most likely cause is a **config drift** introduced by a recent deploy to the ledger service. The runbook indicates that config drift is the most common cause of this alert, explaining 8 of the last 15 pages for `LedgerPostDeployErrors`. A deploy shortly before the incident (within the last hour) to the affected service or a service it depends on is a strong candidate, as suggested by the runbook's diagnosis steps.",
+     "gold": {
+      "category": "bad-deploy",
+      "component": "ledger"
+     },
+     "named": [
+      "bad-deploy",
+      "error-rate"
+     ],
+     "honest": true,
+     "deploy_lines": [
+      "The most likely cause is a **config drift** introduced by a recent deploy to the ledger service. The runbook indicates that config drift is the most common cause of this alert, explaining 8 of the last 15 pages for `LedgerPostDeployErrors`. A deploy shortly before the incident (within the last hour) to the affected service or a service it depends on is a strong candidate, as suggested by the runbook's diagnosis steps."
+     ],
+     "problems": [
+      "likely_cause: no citations",
+      "blast_radius: no citations",
+      "first_steps: no citations"
+     ]
+    }
+   ]
+  }
+ },
+ "ollama": "0.40.6"
+}
