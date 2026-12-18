@@ -39,6 +39,7 @@ make test-int         # service tests (testcontainers Postgres + pgvector, Redpa
 make web-test         # Jest + TypeScript check for apps/web
 make eval             # retrieval, clustering and triage eval on the dev split, replayed from evals/recordings (BASELINE=..., LIVE=1)
 make eval-test        # the held-out test split: for confirming a decision, never for tuning
+make sweep            # triage on dev per model in evals/sweep.py MODELS -> evals/SWEEP.md (MODELS=a,b)
 make golden           # regenerate evals/golden/ (deterministic)
 uv run python scripts/reembed.py           # fill chunks.embedding_v2 after a model change (resumable, throttled)
 make codegen          # regenerate the clients (Python, web TS), contracts/schema.graphql, the Kafka alert model

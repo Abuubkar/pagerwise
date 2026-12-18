@@ -3,7 +3,7 @@ OASDIFF := docker run --rm -v $(CURDIR):/specs:ro tufin/oasdiff:v1.35.0@sha256:8
 OTELCOL := otel/opentelemetry-collector-contrib:0.163.2@sha256:7f22d2a6748110ffb6a59bc0df448bccbf501cdb667d610ede4c61d3863d5849
 PROMTOOL := docker run --rm --entrypoint promtool -v $(CURDIR)/observability/prometheus:/p:ro -w /p prom/prometheus:v3.15.1@sha256:fa3302279710be2f21a8301ec17a8b4f2301fd829bd113839b3b6b02b6f191a2
 
-.PHONY: codegen contract-check breaking-check migration-lint lint obs-check test test-int smoke topics storm web-test eval eval-test golden
+.PHONY: codegen contract-check breaking-check migration-lint lint obs-check test test-int smoke topics storm web-test eval eval-test sweep golden
 
 # Regenerate everything derived from the contracts. Generated code is never edited by hand.
 codegen:
@@ -70,6 +70,11 @@ eval:
 # The held-out split: only for deciding a change, never for tuning one.
 eval-test:
 	uv run python evals/run.py --split test $(if $(LIVE),--live) $(if $(BASELINE),--baseline $(BASELINE))
+
+# Triage on dev for each model in evals/sweep.py MODELS -> evals/SWEEP.md. Replays what's recorded and asks Ollama
+# only for briefs that aren't (~25 min per new model); never changes the default model, REPORT.md or the baseline.
+sweep:
+	uv run python evals/sweep.py $(if $(MODELS),--models $(MODELS))
 
 golden:
 	uv run python evals/build_golden.py
