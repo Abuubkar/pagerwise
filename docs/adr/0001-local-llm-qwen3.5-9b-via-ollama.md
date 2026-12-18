@@ -5,6 +5,11 @@ date: 2026-11-02
 
 # Local LLM: qwen3.5:9b-q4_K_M through Ollama, thinking off, run natively on the host
 
+> **Update, 2026-12-19:** Slice 9 swept triage on dev (`make sweep`, evals/SWEEP.md) against gemma4:12b-it-qat,
+> qwen3.5:4b-q4_K_M and granite4.1:8b. The default stays. qwen3.5:4b and granite miss most citations;
+> gemma4:12b-it-qat abstains far better (10/10 vs 4/10) once `None in the evidence` is accepted without its full stop,
+> but is weaker on root cause and ~60% slower to the first token. Decide after that parser fix and a test-split report.
+
 Answers (and later triage briefs) come from `qwen3.5:9b-q4_K_M` served by Ollama on the developer's Mac, called
 through the official `ollama` Python client with `think: false`, `temperature: 0`, an explicit `num_ctx` and a
 `num_predict` cap. Model name and options live in `settings.py`.

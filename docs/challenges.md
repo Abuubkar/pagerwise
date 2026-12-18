@@ -349,3 +349,21 @@ way: compose doesn't pull a tag it already has, so a machine that had pulled `ma
 `docker compose pull` skips the simulator entirely (it sits behind a profile).
 - *Did:* `pull_policy: always` on every release service. Checked by tagging a pre-fix simulator image as `main`:
   `run --rm simulator` pulled the current one and ran.
+
+## Slice 9: model sweep
+
+**The first sweep run scored the default model 0.60 on root cause instead of the committed 0.80.** The embedding
+models weren't loaded yet in that process (the first query downloaded and loaded them), so six runbook and postmortem
+searches hit their 2 s evidence timeout, those briefs were built from less evidence, and `--fill` sent the changed
+prompts to the model as new requests.
+- *Did:* the sweep loads both embedding models before its first brief; the six recordings made from degraded
+  prompts were deleted (never committed). Rerun, the default model's scores equal the committed eval's and no request
+  is new: that equality is the check that the sweep measures what `make eval` measures.
+- *Not done:* `make eval` itself has the same cold start; it hasn't bitten because its first triage case runs after
+  the retrieval section has loaded the models. A run with `--only triage` on a fresh process could.
+
+**A low format score was one character.** gemma4:12b-it-qat's 39% format misses were all `None in the evidence`
+without its full stop, which `parse_brief` rejects; re-scored with it optional, gemma passes the abstention, format
+and unsupported-claim gates the default misses (evals/SWEEP.md). Read `problems` before trusting a format score.
+- *Did:* the sweep stores each brief's `problems`; the parser is unchanged (its rule is the product's; next slice).
+
